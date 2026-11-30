@@ -203,9 +203,7 @@ type historyData struct {
 
 func historyView(meta viewdata.Meta, hyphaName, contents string) {
 	if err := pageHistory.RenderDataTo(meta, &historyData{
-		BaseData: newtmpl.BaseData{
-			Addr: "/history/" + util.CanonicalName(hyphaName),
-		},
+		Addr:      "/history/" + util.CanonicalName(hyphaName),
 		HyphaName: hyphaName,
 		Contents:  template.HTML(contents),
 	}); err != nil {

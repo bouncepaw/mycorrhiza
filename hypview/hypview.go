@@ -29,9 +29,7 @@ type renameData struct {
 
 func RenameHypha(meta viewdata.Meta, hyphaName string) {
 	if err := pageRenameHypha.RenderDataTo(meta, &renameData{
-		BaseData: newtmpl.BaseData{
-			Addr: "/rename/" + hyphaName,
-		},
+		Addr:                    "/rename/" + hyphaName,
 		HyphaName:               hyphaName,
 		LeaveRedirectionDefault: backlinks.BacklinksCount(hyphaName) != 0,
 	}); err != nil {

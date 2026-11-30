@@ -55,14 +55,13 @@ func prepareEdit(w http.ResponseWriter, rq *http.Request) (Wiki, bool) {
 }
 
 func readInterwikiEntryFromRequest(rq *http.Request) Wiki {
-	return Wiki{WikiDTO: interwikidomain.WikiDTO{
+	return Wiki{
 		Name:           rq.PostFormValue("name"),
 		Aliases:        strings.Split(rq.PostFormValue("aliases"), ","),
 		URL:            rq.PostFormValue("url"),
 		LinkHrefFormat: rq.PostFormValue("link-href-format"),
 		ImgSrcFormat:   rq.PostFormValue("img-src-format"),
-		Engine:         interwikidomain.WikiEngine(rq.PostFormValue("engine")),
-	}}
+		Engine:         interwikidomain.WikiEngine(rq.PostFormValue("engine"))}
 }
 
 func handlerModifyEntry(w http.ResponseWriter, rq *http.Request) {
