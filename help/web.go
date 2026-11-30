@@ -73,9 +73,7 @@ type helpData struct {
 
 func viewHelp(meta viewdata.Meta, lang string, contentsHTML template.HTML, articlePath string) {
 	if err := pageHelp.RenderDataTo(meta, &helpData{
-		BaseData: newtmpl.BaseData{
-			Addr: "/help/" + articlePath,
-		},
+		Addr:         "/help/" + articlePath,
 		ContentsHTML: contentsHTML,
 		Lang:         lang,
 	}); err != nil {
