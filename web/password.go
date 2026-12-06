@@ -21,7 +21,10 @@ func handlerUserChangePassword(w http.ResponseWriter, rq *http.Request) {
 
 	f := util.NewFormData()
 	if rq.Method == http.MethodPost {
-		f = util.FormDataFromRequest(rq, []string{"current_password", "password", "password_confirm"})
+		f = util.FormDataFromRequest(
+			rq,
+			[]string{"current_password", "password", "password_confirm", "logout_other_sessions"},
+		)
 		password := f.Get("password")
 		switch {
 		case !usersvc.CredentialsOK(u.Name, f.Get("current_password")):
@@ -38,6 +41,9 @@ func handlerUserChangePassword(w http.ResponseWriter, rq *http.Request) {
 				u.Password = previousPassword
 				f = f.WithError(err)
 			} else {
+				if f.Get("logout_other_sessions") != "" {
+					usersvc.TerminateOtherSessionsFromRequest(rq)
+				}
 				http.Redirect(w, rq, "/", http.StatusSeeOther)
 				return
 			}

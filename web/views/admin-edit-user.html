@@ -42,7 +42,12 @@
 				<label for="pass_confirm">Confirm password</label>
 				<input required type="password" autocomplete="new-password" id="pass_confirm" name="password_confirm">
 			</div>
-
+			<div class="form-field">
+				<label>
+					<input type="checkbox" name="logout_sessions" value="on" checked>
+					Log the user out of all their sessions
+				</label>
+			</div>
 			<div class="form-field">
 				<input class="btn" type="submit" value='Submit'>
 			</div>
@@ -52,7 +57,7 @@
         {{end}}
 
 		<h2>Delete user</h2>
-		<p>Remove the user from the database. Changes made by the user will be preserved. It will be possible to take this username later.</p>
+		<p>Remove the user from the database. Changes made by the user will be preserved. It will be possible to take this username later. All sessions of the user will be terminated.</p>
 		<a class="btn btn_destructive" href="/admin/users/{{.U.Name}}/delete">Delete</a>
 	</main>
 {{end}}
