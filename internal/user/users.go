@@ -90,6 +90,7 @@ func DeleteUser(name string) error {
 		u.Name = "anon"
 		u.Group = userdomain.GroupAnon
 		u.Password = ""
+		TerminateSessionsOf(name, "")
 		return SaveUserDatabase()
 	}
 	return nil
@@ -103,6 +104,23 @@ func commenceSession(username, token string) {
 func terminateSession(token string) {
 	tokens.Delete(token)
 	dumpTokens()
+}
+
+// TerminateSessionsOf logs the user with the given username out of all their sessions,
+// except the one identified by keepToken. Pass an empty keepToken to terminate all of them.
+func TerminateSessionsOf(username, keepToken string) {
+	terminated := false
+	tokens.Range(func(k, v any) bool {
+		token := k.(string)
+		if v.(string) == username && (keepToken == "" || token != keepToken) {
+			tokens.Delete(token)
+			terminated = true
+		}
+		return true
+	})
+	if terminated {
+		dumpTokens()
+	}
 }
 
 func UsersInGroups() (admins []string, moderators []string, editors []string, readers []string) {

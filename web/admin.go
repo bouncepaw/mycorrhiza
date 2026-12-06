@@ -11,8 +11,8 @@ import (
 	"github.com/gorilla/mux"
 
 	"github.com/bouncepaw/mycorrhiza/internal/cfg"
-	"github.com/bouncepaw/mycorrhiza/internal/user"
-	"github.com/bouncepaw/mycorrhiza/internal/user/domain"
+	usersvc "github.com/bouncepaw/mycorrhiza/internal/user"
+	userdomain "github.com/bouncepaw/mycorrhiza/internal/user/domain"
 	"github.com/bouncepaw/mycorrhiza/util"
 	"github.com/bouncepaw/mycorrhiza/web/newtmpl"
 	"github.com/bouncepaw/mycorrhiza/web/viewdata"
@@ -162,7 +162,10 @@ func handlerAdminUserChangePassword(w http.ResponseWriter, rq *http.Request) {
 		return
 	}
 
-	f := util.FormDataFromRequest(rq, []string{"password", "password_confirm"})
+	f := util.FormDataFromRequest(
+		rq,
+		[]string{"password", "password_confirm", "logout_sessions"},
+	)
 
 	password := f.Get("password")
 	passwordConfirm := f.Get("password_confirm")
@@ -180,6 +183,9 @@ func handlerAdminUserChangePassword(w http.ResponseWriter, rq *http.Request) {
 				u.Password = previousPassword
 				f = f.WithError(err)
 			} else {
+				if f.Get("logout_sessions") != "" {
+					usersvc.TerminateSessionsOf(u.Name, usersvc.TokenFromRequest(rq))
+				}
 				http.Redirect(w, rq, "/admin/users/", http.StatusSeeOther)
 				return
 			}
@@ -224,10 +230,11 @@ func handlerAdminUserDelete(w http.ResponseWriter, rq *http.Request) {
 }
 
 func handlerAdminUserNew(w http.ResponseWriter, rq *http.Request) {
-	if rq.Method == http.MethodGet {
+	switch rq.Method {
+	case http.MethodGet:
 		w.Header().Set("Content-Type", mime.TypeByExtension(".html"))
 		viewNewUser(viewdata.MetaFrom(w, rq), util.NewFormData())
-	} else if rq.Method == http.MethodPost {
+	case http.MethodPost:
 		// Create a user
 		f := util.FormDataFromRequest(rq, []string{"name", "password", "group"})
 

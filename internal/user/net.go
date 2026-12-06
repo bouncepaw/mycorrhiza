@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/bouncepaw/mycorrhiza/internal/cfg"
-	"github.com/bouncepaw/mycorrhiza/internal/user/domain"
+	userdomain "github.com/bouncepaw/mycorrhiza/internal/user/domain"
 	"github.com/bouncepaw/mycorrhiza/util"
 
 	"golang.org/x/crypto/bcrypt"
@@ -25,6 +25,24 @@ func FromRequest(rq *http.Request) *User {
 		return EmptyUser()
 	}
 	return ByToken(cookie.Value)
+}
+
+// TokenFromRequest returns the session token sent in `rq`, or an empty string if there is none.
+func TokenFromRequest(rq *http.Request) string {
+	cookie, err := rq.Cookie("mycorrhiza_token")
+	if err != nil {
+		return ""
+	}
+	return cookie.Value
+}
+
+// TerminateOtherSessionsFromRequest logs the user in `rq` out of all their sessions except the current one.
+func TerminateOtherSessionsFromRequest(rq *http.Request) {
+	token := TokenFromRequest(rq)
+	if token == "" {
+		return
+	}
+	TerminateSessionsOf(ByToken(token).Name, token)
 }
 
 // LogoutFromRequest logs the user in `rq` out and rewrites the cookie in `w`.
